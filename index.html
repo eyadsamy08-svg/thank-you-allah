@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div>
+        <div class="root">
+            <div class="body">
+                <div class="search-container">
+                    <input id="searchInput" type="text" placeholder="Search...">
+                    <button id="searchButton" type="button">Search</button>
+                    <input id="audioFile" type="file" accept="audio/*" aria-label="اختيار ملف صوتي">
+                </div>
+                <div class="film-box" id="filmBox"></div>
+            </div>
+            <style>
+                .root{
+                    display:flex;
+                    justify-content: center;
+                    align-items: center;
+                    gap: 4px;
+                    padding:20px;
+                }
+                .body{
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    align-items: center;
+                    gap: 4px;
+                    padding: 12px;
+                    background-color:#f8f3f3;
+                    color:aliceblue;
+
+                }
+                .search-container{
+                    display:flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+                    border: 20px;
+                    border-radius: 10px;
+                    gap:4px;
+                    width:100%;
+                    padding-bottom:12px;
+
+                }
+                .search-container input{
+                    padding: 20px;
+                    border: 15px;
+                    border-radius:10px;
+                }
+                .search-container button{
+                    padding: 20px;
+                    border: 15px;
+                    border-radius:10px;
+                }
+                #audioFile{
+                    max-width:220px;
+                    padding:12px;
+                    border-radius:10px;
+                    background:white;
+                    color:black;
+                }
+                .search-container a:hover{
+                    display:flex;
+                    border:20px;
+                    gap:4px;
+                    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+                    border-radius: 10px;
+                    padding:20px;
+                }
+                .film-box{
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    font-size: medium;
+                    gap:4px;
+                    padding:20px;
+
+                }
+                .film-box a:hover{
+                    display:flex;
+                    justify-content: center;
+                    align-items: center;
+                    font-size: medium;
+                    gap:4px;
+                    padding:20px;
+                }
+                .box-size{
+                    display:flex;
+                    justify-content: center;
+                    align-items: center;
+                    font-size: medium;
+                    padding:20px;
+                    gap:4px
+
+                }
+                .search-results{
+                    display:flex;
+                    justify-content: center;
+                    align-items: center;
+                    font-size: medium;
+                    padding:20px;
+                    gap:4px
+                }
+                #filmBox{
+                    display:grid;
+                    grid-template-columns:repeat(3, minmax(180px, 1fr));
+                    width:min(900px, 92vw);
+                    margin:20px auto;
+                    gap:16px;
+                }
+                .film-card{
+                    overflow:hidden;
+                    border-radius:10px;
+                    background:#272727;
+                    color:white;
+                    text-align:center;
+                }
+                .film-card a{
+                    display:block;
+                    color:inherit;
+                    text-decoration:none;
+                }
+                .film-card img{
+                    width:100%;
+                    height:220px;
+                    display:block;
+                    object-fit:cover;
+                }
+                .film-card h3{
+                    margin:12px 8px;
+                    font-size:16px;
+                }
+                .film-card.hidden{
+                    display:none;
+                }
+                .video-modal{
+                    position:fixed;
+                    inset:0;
+                    z-index:1000;
+                    display:grid;
+                    place-items:center;
+                    padding:20px;
+                    background:rgba(0,0,0,.88);
+                }
+                .video-modal.hidden{
+                    display:none;
+                }
+                .video-modal-box{
+                    position:relative;
+                    width:min(900px, 94vw);
+                }
+                .video-modal video{
+                    width:100%;
+                    max-height:80vh;
+                    background:black;
+                }
+                .video-modal audio{
+                    width:min(700px, 94vw);
+                    background:white;
+                    border-radius:8px;
+                }
+                .video-close{
+                    position:absolute;
+                    top:-42px;
+                    right:0;
+                    border:0;
+                    border-radius:50%;
+                    width:36px;
+                    height:36px;
+                    background:white;
+                    color:black;
+                    font-size:20px;
+                }
+                @media (max-width:700px){
+                    #filmBox{grid-template-columns:repeat(2, minmax(120px, 1fr))}
+                }
+
+
+
+
+
+            </style>
+
+
+
+            </div>
+        </div>
+    </div>
+    <script>
+        const quranImages = [
+            "https://upload.wikimedia.org/wikipedia/commons/d/da/Central_illumination_of_the_Royal_Terengganu_Quran_%28Islamic_Arts_Museum_Malaysia%29.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/c/c7/Folio_from_a_Koran_%288th-9th_century%29.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/b/b5/Quran_page_-_Al-Baqara_Sura_-_Egyptian_National_Library.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/e/e2/Two_pages_of_Quran_by_Yaqut_al-Musta%27simi.TIEM_507.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/f/fd/Quran_Yapragi.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/4/4c/Quran_in_Chinguetti.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/6/67/Quran_-_year_1874_-_Page_62.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/4/44/Quran_Kareem_logo.png",
+            "https://upload.wikimedia.org/wikipedia/commons/e/ef/Quran.svg",
+            "https://upload.wikimedia.org/wikipedia/commons/5/50/Birmingham_Quran_manuscript.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/d/d2/Birmingham_Quran_manuscript_folio_1_recto.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/9/98/Birmingham_Quran_manuscript_folio_1_verso.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/f/f1/Birmingham_Quran_manuscript_folio_2_recto.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/8/86/Birmingham_Quran_manuscript_folio_2_verso.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/3/37/Birmingham_Quran_manuscript_full.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/6/6b/Folio_Blue_Quran_Met_2004.88.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/6/64/Folio_from_a_Qur%27an_Manuscript_MET_DP295563.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/e/ee/Folio_from_a_Qur%27an_Manuscript_MET_DP295564.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/4/48/Folio_from_a_Qur%27an_Manuscript_MET_DP295565.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/e/eb/Folio_from_a_Qur%27an_Manuscript_MET_DP295566.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/d/de/Folio_from_a_Qur%27an_Manuscript_MET_DP295567.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/8/8d/Folio_from_a_Qur%27an_Manuscript_MET_DP295568.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/5/51/Folio_from_a_Qur%27an_Manuscript_MET_DP295569.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/6/69/Folio_from_a_Qur%27an_Manuscript_MET_DP295570.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/f/fc/Folio_from_a_Qur%27an_Manuscript_MET_DP295571.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/f/fe/Folio_from_a_Qur%27an_Manuscript_MET_DP295572.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/1/1c/Folio_from_a_Qur%27an_Manuscript_MET_DT11805.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/9/97/Folio_from_a_Qur%27an_Manuscript_MET_sf18-26-4r.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/3/36/Folio_from_a_Qur%27an_Manuscript_MET_sf1979-295-10v.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/c/cf/Folio_from_a_Qur%27an_Manuscript_MET_sf1979-295-7r.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/4/4c/Folio_from_a_Qur%27an_Manuscript_MET_sf1979-295-7v.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/3/3b/Folio_from_a_Qur%27an_Manuscript_MET_sf1979-295-8v.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/f/fc/Folio_from_a_Qur%27an_Manuscript_MET_sf1979-295-9v.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/c/c6/Folio_from_a_Qur%27an_Manuscript_MET_sf62-152-2r.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/4/4d/Folio_from_a_Qur%27an_Manuscript_MET_sf62-152-2v.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/6/60/Folio_from_a_Qur%27an_Manuscript_MET_sf62-152-5r.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/4/4d/Folio_from_a_Qur%27an_Manuscript_MET_sf62-152-5v.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/0/01/Folio_from_a_q_manuscript_1180.jpg"
+        ];
+
+        const surahs = [
+            ["الفاتحة", 1], ["البقرة", 2], ["آل عمران", 3], ["النساء", 4], ["المائدة", 5],
+            ["الأنعام", 6], ["الأعراف", 7], ["الأنفال", 8], ["التوبة", 9], ["يونس", 10],
+            ["هود", 11], ["يوسف", 12], ["الرعد", 13], ["إبراهيم", 14], ["الحجر", 15],
+            ["النحل", 16], ["الإسراء", 17], ["الكهف", 18], ["مريم", 19], ["طه", 20],
+            ["الأنبياء", 21], ["الحج", 22], ["المؤمنون", 23], ["النور", 24], ["الفرقان", 25],
+            ["الشعراء", 26], ["النمل", 27], ["القصص", 28], ["العنكبوت", 29], ["الروم", 30],
+            ["لقمان", 31], ["السجدة", 32], ["الأحزاب", 33], ["سبأ", 34], ["فاطر", 35],
+            ["يس", 36], ["الصافات", 37], ["ص", 38], ["الزمر", 39], ["غافر", 40],
+            ["فصلت", 41], ["الشورى", 42], ["الزخرف", 43], ["الدخان", 44], ["الجاثية", 45],
+            ["الأحقاف", 46], ["محمد", 47], ["الفتح", 48], ["الحجرات", 49], ["ق", 50],
+            ["الذاريات", 51], ["الطور", 52], ["النجم", 53], ["القمر", 54], ["الرحمن", 55],
+            ["الواقعة", 56], ["الحديد", 57], ["المجادلة", 58], ["الحشر", 59], ["الممتحنة", 60],
+            ["الصف", 61], ["الجمعة", 62], ["المنافقون", 63], ["التغابن", 64], ["الطلاق", 65],
+            ["التحريم", 66], ["الملك", 67], ["القلم", 68], ["الحاقة", 69], ["المعارج", 70],
+            ["نوح", 71], ["الجن", 72], ["المزمل", 73], ["المدثر", 74], ["القيامة", 75],
+            ["الإنسان", 76], ["المرسلات", 77], ["النبأ", 78], ["النازعات", 79], ["عبس", 80],
+            ["التكوير", 81], ["الانفطار", 82], ["المطففين", 83], ["الانشقاق", 84], ["البروج", 85],
+            ["الطارق", 86], ["الأعلى", 87], ["الغاشية", 88], ["الفجر", 89], ["البلد", 90],
+            ["الشمس", 91], ["الليل", 92], ["الضحى", 93], ["الشرح", 94], ["التين", 95],
+            ["العلق", 96], ["القدر", 97], ["البينة", 98], ["الزلزلة", 99], ["العاديات", 100],
+            ["القارعة", 101], ["التكاثر", 102], ["العصر", 103], ["الهمزة", 104], ["الفيل", 105],
+            ["قريش", 106], ["الماعون", 107], ["الكوثر", 108], ["الكافرون", 109],
+            ["النصر", 110], ["المسد", 111], ["الإخلاص", 112], ["الفلق", 113], ["الناس", 114]
+        ];
+
+        const films = surahs.map(([title, number], index) => ({
+            href: `https://cdn.mp3quran.net/audio/saad-ghamdi/r1/${String(number).padStart(3, "0")}.mp3`,
+            title: `سورة ${title}`,
+            img: quranImages[index % quranImages.length],
+            type: "audio"
+        }));
+
+        const filmBox = document.getElementById("filmBox");
+        const searchInput = document.getElementById("searchInput");
+        const searchButton = document.getElementById("searchButton");
+
+        filmBox.innerHTML = films.map(film => `
+            <article class="film-card" data-title="${film.title.toLowerCase()}">
+                <a href="${film.href}" data-video="${film.href}">
+                    <h3>${film.title}</h3>
+                    <img src="${film.img}" alt="${film.title}">
+                </a>
+            </article>
+        `).join("");
+
+        const videoModal = document.createElement("div");
+        videoModal.className = "video-modal hidden";
+        videoModal.innerHTML = `
+            <div class="video-modal-box">
+                <button class="video-close" type="button" aria-label="إغلاق">×</button>
+                <video controls autoplay></video>
+                <audio controls autoplay></audio>
+            </div>
+        `;
+        document.body.appendChild(videoModal);
+
+        const videoPlayer = videoModal.querySelector("video");
+        const audioPlayer = videoModal.querySelector("audio");
+        const audioFile = document.getElementById("audioFile");
+
+        audioFile.addEventListener("change", () => {
+            const file = audioFile.files[0];
+            if (!file) return;
+
+            videoPlayer.pause();
+            videoPlayer.hidden = true;
+            audioPlayer.hidden = false;
+            audioPlayer.src = URL.createObjectURL(file);
+            videoModal.classList.remove("hidden");
+            audioPlayer.play();
+        });
+
+        filmBox.addEventListener("click", event => {
+            const link = event.target.closest("a[data-video]");
+            if (!link) return;
+
+            event.preventDefault();
+            const videoUrl = link.dataset.video;
+            if (!videoUrl || videoUrl === "#") return;
+
+            if (link.closest(".film-card").dataset.title === "صورة البقرة" || /\.(mp3|m4a|aac|wav|ogg|flac|opus)(?:$|\?)/i.test(videoUrl)) {
+                videoPlayer.pause();
+                videoPlayer.hidden = true;
+                audioPlayer.hidden = false;
+                audioPlayer.src = videoUrl;
+            } else {
+                audioPlayer.pause();
+                audioPlayer.hidden = true;
+                videoPlayer.hidden = false;
+                videoPlayer.src = videoUrl;
+                videoPlayer.play();
+            }
+            videoModal.classList.remove("hidden");
+            if (!audioPlayer.hidden) audioPlayer.play();
+        });
+
+        videoModal.querySelector(".video-close").addEventListener("click", () => {
+            videoModal.classList.add("hidden");
+            videoPlayer.pause();
+            audioPlayer.pause();
+            videoPlayer.removeAttribute("src");
+            audioPlayer.removeAttribute("src");
+            videoPlayer.load();
+        });
+
+        videoModal.addEventListener("click", event => {
+            if (event.target === videoModal) {
+                videoModal.querySelector(".video-close").click();
+            }
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && !videoModal.classList.contains("hidden")) {
+                videoModal.querySelector(".video-close").click();
+            }
+        });
+
+        function searchFilms() {
+            const query = searchInput.value.trim().toLowerCase();
+            let found = false;
+
+            document.querySelectorAll(".film-card").forEach(card => {
+                const matches = card.dataset.title.includes(query);
+                card.classList.toggle("hidden", !matches);
+                if (matches) found = true;
+            });
+
+            if (!query) found = true;
+            filmBox.setAttribute("aria-label", found ? "نتائج البحث" : "لا توجد نتائج");
+        }
+
+        searchButton.addEventListener("click", searchFilms);
+        searchInput.addEventListener("input", searchFilms);
+        searchInput.addEventListener("keydown", event => {
+            if (event.key === "Enter") searchFilms();
+        });
+    </script>
+</body>
+</html>
